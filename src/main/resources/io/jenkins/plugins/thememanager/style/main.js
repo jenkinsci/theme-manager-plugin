@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".app-theme-picker").forEach((picker) => {
         const initialTheme = document.documentElement.dataset.theme;
         let hasEdited = false;
-        let previewing = false;
+        let previewSource = null;
+        let pendingSource = null;
         let startTimer = null;
         let endTimer = null;
 
@@ -34,25 +35,71 @@ document.addEventListener("DOMContentLoaded", () => {
             clearTimeout(endTimer);
             startTimer = null;
             endTimer = null;
+            pendingSource = null;
+        };
+
+        const schedulePreview = (themeKey, source, immediate = false) => {
+            if (!themeKey) {
+                return;
+            }
+            clearTimers();
+            if (previewSource !== null || immediate) {
+                previewSource = source;
+                applyTheme(themeKey);
+            } else {
+                pendingSource = source;
+                startTimer = setTimeout(() => {
+                    startTimer = null;
+                    pendingSource = null;
+                    previewSource = source;
+                    applyTheme(themeKey);
+                }, PREVIEW_START_DELAY);
+            }
+        };
+
+        const scheduleRestore = (source) => {
+            if (pendingSource === source) {
+                clearTimeout(startTimer);
+                startTimer = null;
+                pendingSource = null;
+            }
+            if (previewSource === source) {
+                clearTimeout(endTimer);
+                endTimer = setTimeout(() => {
+                    endTimer = null;
+                    previewSource = null;
+                    applyTheme(getSelectedTheme());
+                }, PREVIEW_END_DELAY);
+            }
         };
 
         const cancelPreview = (isDark) => {
             clearTimers();
-            previewing = false;
+            previewSource = null;
             applyTheme(getSelectedTheme(isDark));
         };
 
         picker.querySelectorAll(".app-theme-picker__input").forEach((input) => {
+            input.addEventListener("focus", () => {
+                if (input.matches(":focus-visible")) {
+                    schedulePreview(input.dataset.theme, "keyboard");
+                }
+            });
+
+            input.addEventListener("blur", () => {
+                scheduleRestore("keyboard");
+            });
+
             input.addEventListener("change", () => {
                 hasEdited = true;
-                if (!previewing) {
+                if (input.matches(":focus-visible")) {
+                    schedulePreview(input.dataset.theme, "keyboard", true);
+                } else if (previewSource === null) {
                     applyTheme(getSelectedTheme());
                 }
             });
         });
 
-        // Hover preview target: change ".app-theme-picker__item" to ".app-theme-picker__picker"
-        // to trigger previews only when hovering the theme thumbnail card instead of the whole item.
         picker.querySelectorAll(".app-theme-picker__item").forEach((target) => {
             const themeKey =
                 target.dataset.theme ??
@@ -62,43 +109,26 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             target.addEventListener("pointerenter", (e) => {
-                if (e.pointerType !== "mouse") {
-                    return;
-                }
-                clearTimers();
-                if (previewing) {
-                    applyTheme(themeKey);
-                } else {
-                    startTimer = setTimeout(() => {
-                        previewing = true;
-                        applyTheme(themeKey);
-                    }, PREVIEW_START_DELAY);
+                if (e.pointerType === "mouse") {
+                    schedulePreview(themeKey, "mouse");
                 }
             });
 
             target.addEventListener("pointerleave", (e) => {
-                if (e.pointerType !== "mouse") {
-                    return;
-                }
-                clearTimeout(startTimer);
-                startTimer = null;
-                if (previewing) {
-                    endTimer = setTimeout(() => {
-                        previewing = false;
-                        applyTheme(getSelectedTheme());
-                    }, PREVIEW_END_DELAY);
+                if (e.pointerType === "mouse") {
+                    scheduleRestore("mouse");
                 }
             });
         });
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && (previewing || startTimer !== null)) {
+            if (e.key === "Escape" && (previewSource !== null || startTimer !== null)) {
                 cancelPreview();
             }
         });
 
         darkMediaQuery?.addEventListener?.("change", (e) => {
-            if (!previewing) {
+            if (previewSource === null) {
                 applyTheme(getSelectedTheme(e.matches));
             }
         });
