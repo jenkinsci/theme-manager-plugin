@@ -62,6 +62,10 @@ public class ThemeSelectionConfigurator implements Configurator<ThemeSelection> 
             }
         }
 
+        context.warning(
+                config,
+                "Configuring 'theme' with a single theme is deprecated, use 'theme: { light: ..., dark: ... }'");
+
         ThemeManagerFactory factory = factoryConfigurator.configure(config, context);
         return ThemeSelection.of(factory);
     }

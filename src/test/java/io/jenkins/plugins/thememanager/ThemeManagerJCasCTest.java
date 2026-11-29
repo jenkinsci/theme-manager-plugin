@@ -3,6 +3,9 @@ package io.jenkins.plugins.thememanager;
 import static io.jenkins.plugins.casc.misc.Util.toStringFromYamlFile;
 import static io.jenkins.plugins.casc.misc.Util.toYamlString;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -10,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import hudson.ExtensionList;
 import io.jenkins.plugins.casc.ConfigurationContext;
 import io.jenkins.plugins.casc.ConfiguratorRegistry;
+import io.jenkins.plugins.casc.ObsoleteConfigurationMonitor;
 import io.jenkins.plugins.casc.SchemaGeneration;
 import io.jenkins.plugins.casc.impl.configurators.GlobalConfigurationCategoryConfigurator;
 import io.jenkins.plugins.casc.misc.ConfiguredWithCode;
@@ -45,6 +49,22 @@ class ThemeManagerJCasCTest {
         assertThat(themeSelection.getDark(), instanceOf(TestThemes.Dark.class));
 
         assertThat(decorator.isDisableUserThemes(), is(true));
+    }
+
+    @Test
+    @ConfiguredWithCode("ConfigurationAsCode.yml")
+    void testSingleThemeIsReportedAsObsolete(JenkinsConfiguredWithCodeRule j) {
+        assertThat(
+                ObsoleteConfigurationMonitor.get().getErrors().stream()
+                        .map(e -> e.message)
+                        .toList(),
+                hasItem(containsString("single theme is deprecated")));
+    }
+
+    @Test
+    @ConfiguredWithCode("ConfigurationAsCodeSystem.yml")
+    void testLightDarkIsNotReportedAsObsolete(JenkinsConfiguredWithCodeRule j) {
+        assertThat(ObsoleteConfigurationMonitor.get().getErrors(), is(empty()));
     }
 
     @Test
