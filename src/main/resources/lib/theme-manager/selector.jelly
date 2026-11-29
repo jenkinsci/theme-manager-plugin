@@ -62,7 +62,7 @@
                   <label for="${uniqueId}.light-${loop.index}"
                          class="app-theme-picker__btn"
                          title="${%lightTheme}">
-                    <l:icon src="symbol-sunny-outline plugin-ionicons-api" aria-hidden="true" />
+                    <l:icon src="symbol-sunny-outline plugin-ionicons-api" />
                     <span class="app-theme-picker__sr-only">${%lightThemeOption(theme.displayName)}</span>
                   </label>
                 </div>
@@ -83,7 +83,7 @@
                   <label for="${uniqueId}.dark-${loop.index}"
                          class="app-theme-picker__btn"
                          title="${%darkTheme}">
-                    <l:icon src="symbol-moon-outline plugin-ionicons-api" aria-hidden="true" />
+                    <l:icon src="symbol-moon-outline plugin-ionicons-api" />
                     <span class="app-theme-picker__sr-only">${%darkThemeOption(theme.displayName)}</span>
                   </label>
                 </div>
