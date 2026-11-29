@@ -45,7 +45,7 @@
                   </g>
                 </svg>
               </div>
-              <span class="app-theme-picker__title">${theme.displayName}</span>
+              <span class="app-theme-picker__title"><span>${theme.displayName}</span></span>
             </div>
 
             <div class="app-theme-picker__controls">

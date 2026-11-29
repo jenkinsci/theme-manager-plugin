@@ -1,3 +1,13 @@
+@keyframes app-theme-picker-title-scroll {
+    from {
+        translate: 0;
+    }
+
+    to {
+        translate: calc(var(--scroll-width, 0) * var(--scroll-dir, -1) * 1px);
+    }
+}
+
 .app-theme-picker {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -61,12 +71,28 @@
 }
 
 .app-theme-picker__title {
-    min-width: 0;
+    min-inline-size: 0;
     overflow: hidden;
     text-align: start;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: var(--font-bold-weight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .app-theme-picker__item[data-previewing] .app-theme-picker__title.is-truncated {
+        text-overflow: clip;
+
+        > span {
+            display: inline-block;
+            --scroll-dir: -1;
+            animation: app-theme-picker-title-scroll max(500ms, calc(var(--scroll-width, 0) * 18ms)) linear forwards;
+        }
+
+        &:dir(rtl) > span {
+            --scroll-dir: 1;
+        }
+    }
 }
 
 .app-theme-picker__controls {
