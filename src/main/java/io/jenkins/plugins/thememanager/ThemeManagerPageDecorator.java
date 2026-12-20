@@ -24,9 +24,11 @@ import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
-@Extension
+@Extension(ordinal = ThemeManagerPageDecorator.THEME_ORDINAL)
 @Symbol("themeManager")
 public class ThemeManagerPageDecorator extends PageDecorator {
+
+    public static final int THEME_ORDINAL = Integer.MAX_VALUE;
 
     private ThemeSelection themeSelection;
     // Retained for backwards compatibility with legacy <theme> XStream XML configs
