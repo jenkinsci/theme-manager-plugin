@@ -28,6 +28,11 @@ import org.kohsuke.stapler.interceptor.RequirePOST;
 @Symbol("themeManager")
 public class ThemeManagerPageDecorator extends PageDecorator {
 
+    /**
+     * Extension ordinal used to place the Theme selector at the top of Appearance pages.
+     * Theme plugins can use {@code THEME_ORDINAL - 1} to position their configuration directly
+     * below the theme picker.
+     */
     public static final int THEME_ORDINAL = Integer.MAX_VALUE;
 
     private ThemeSelection themeSelection;
