@@ -24,9 +24,16 @@ import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
-@Extension
+@Extension(ordinal = ThemeManagerPageDecorator.THEME_ORDINAL)
 @Symbol("themeManager")
 public class ThemeManagerPageDecorator extends PageDecorator {
+
+    /**
+     * Extension ordinal used to place the Theme selector at the top of Appearance pages.
+     * Theme plugins can use {@code THEME_ORDINAL - 1} to position their configuration directly
+     * below the theme picker.
+     */
+    public static final int THEME_ORDINAL = Integer.MAX_VALUE;
 
     private ThemeSelection themeSelection;
     // Retained for backwards compatibility with legacy <theme> XStream XML configs

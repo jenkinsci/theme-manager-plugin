@@ -59,7 +59,7 @@ public class ThemeUserProperty extends UserProperty {
         return property.getTheme();
     }
 
-    @Extension(ordinal = Integer.MAX_VALUE)
+    @Extension(ordinal = ThemeManagerPageDecorator.THEME_ORDINAL)
     public static class ThemeUserPropertyDescriptor extends UserPropertyDescriptor {
 
         @Override
